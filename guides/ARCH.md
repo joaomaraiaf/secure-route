@@ -11,21 +11,21 @@ dev.joaofranco.secureroute/
 ├── iam/                       # Control Plane + Autenticação/Autorização M2M + Auditoria
 │   ├── domain/                # Java puro (ZERO Spring, ZERO JPA, ZERO Servlet)
 │   ├── application/           # Casos de uso (serviços) + Outbound Ports (interfaces)
-│   │   └── port/out/          # Interfaces de persistência, criptografia, auditoria, eventos
+│   │   └── port/              # Interfaces de persistência, criptografia, auditoria, eventos
 │   └── adapter/
-│       ├── in/
+│       ├── inbound/
 │       │   ├── web/           # Controllers REST, Request/Response DTOs
 │       │   └── aop/           # @SecureRoute e SecureRouteAspect
-│       └── out/
+│       └── outbound/
 │           ├── persistence/   # JPA (escrita) + JdbcClient (leitura/CQRS)
 │           └── crypto/        # Ed25519 JWT nativo e hash de secrets (JDK)
 └── eligibility/               # API interna protegida pelo IAM
     ├── domain/                # Motor puro de regras de elegibilidade
     ├── application/           # Casos de uso + Outbound Ports
-    │   └── port/out/
+    │   └── port/
     └── adapter/
-        ├── in/web/            # Endpoints protegidos com @SecureRoute
-        └── out/persistence/   # JPA (escrita) + JdbcClient (leitura/CQRS)
+        ├── inbound/web/       # Endpoints protegidos com @SecureRoute
+        └── outbound/persistence/ # JPA (escrita) + JdbcClient (leitura/CQRS)
 ```
 
 ## Regras de Dependência (Garantidas por ArchUnit)

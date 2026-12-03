@@ -9,7 +9,7 @@
 
 ## Escrita (Spring Data JPA)
 
-- Entidades JPA (`*JpaEntity`) e repositórios (`*JpaRepository`) ficam em `adapter/out/persistence/` e são **package-private** (nunca expostos fora do adapter).
+- Entidades JPA (`*JpaEntity`) e repositórios (`*JpaRepository`) ficam em `adapter/outbound/persistence/` e são **package-private** (nunca expostos fora do adapter).
 - Nunca expor `*JpaEntity` em controllers, DTOs ou domínio.
 - Usar `@Version` (optimistic locking) em agregados mutáveis (ex.: `ApiClientJpaEntity`, `EligibilityRuleJpaEntity`) para evitar *lost updates* em rotações/atualizações concorrentes.
 - Preferir `Instant` (`TIMESTAMPTZ` no PostgreSQL) para datas/horas; proibido `java.util.Date` e `Calendar`.

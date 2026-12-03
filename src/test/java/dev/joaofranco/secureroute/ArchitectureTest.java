@@ -46,7 +46,7 @@ class ArchitectureTest {
             .resideInAPackage("..eligibility..")
             .should()
             .dependOnClassesThat()
-            .resideInAnyPackage("..iam.domain..", "..iam.application..", "..iam.adapter.out..")
+            .resideInAnyPackage("..iam.domain..", "..iam.application..", "..iam.adapter.outbound..")
             .allowEmptyShould(true)
             .because("Modules communicate only through explicit public contracts (ADR-002)");
 

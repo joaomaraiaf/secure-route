@@ -16,7 +16,8 @@
   - Segredos (`client_secret`) são exibidos **uma única vez** na resposta HTTPS (`Cache-Control: no-store`), armazenados apenas como hash forte, e **nunca** gravados em logs ou enviados por mensageria.
 - **Qualidade Determinística (`ub-mode` + `ponytail`):**
   - Menor mudança completa que resolve o problema (YAGNI, zero abstração especulativa).
-  - TDD para lógica não trivial; `CRAP < 10` (`crapper`), duplicação `< 0.8` (`dryer`), mutantes mortos (`mutator`).
+  - **Cobertura 100% obrigatória (`LINE` = 100% e `BRANCH` = 100% no JaCoCo)** com testes exaustivos de todos os *edge cases* possíveis (nulls, limites exatos, entradas malformadas, ataques OWASP, concorrência).
+  - TDD para toda lógica não trivial; `CRAP < 10` (`crapper`), duplicação `< 0.8` (`dryer`), **0 mutantes sobreviventes** (`mutator`).
 
 ## Qual guia ler para cada tarefa
 
@@ -31,7 +32,7 @@
 
 ## Stack (Resumo)
 
-Java 21 · Spring Boot 4.2.0 · Maven (JAR, `.properties`) · PostgreSQL · Flyway · Spring Data JPA + `JdbcClient` · Spring Security + Spring AOP (`@SecureRoute`) · Ed25519 nativo do JDK · Redis (Fase 3) · AWS SQS + Outbox (Fase 3) · SpringDoc OpenAPI 3 · Actuator / Micrometer / Prometheus / OTLP · ArchUnit · Testcontainers · JaCoCo · Spotless.
+Java 21 · Spring Boot 4.2.0 · Maven (JAR, `.properties`) · PostgreSQL · Flyway · Spring Data JPA + `JdbcClient` · Spring Security + Spring AOP (`@SecureRoute`) · Ed25519 nativo do JDK · Redis (Fase 3) · AWS SQS + Outbox (Fase 3) · SpringDoc OpenAPI 3 · Actuator / Micrometer / Prometheus / OTLP · ArchUnit · Testcontainers · JaCoCo (100% line & branch) · Spotless.
 
 ## Comandos Essenciais
 
@@ -39,7 +40,7 @@ Java 21 · Spring Boot 4.2.0 · Maven (JAR, `.properties`) · PostgreSQL · Flyw
 # Testes rápidos (unitários + ArchUnit — sem Docker)
 mvn test
 
-# Verificação completa (formatação + unitários + integração Testcontainers + JaCoCo)
+# Verificação completa (formatação + unitários + integração Testcontainers + JaCoCo 100%)
 mvn verify
 
 # Formatar código (Palantir Java Format via Spotless)
@@ -57,4 +58,5 @@ mutator --changed
 2. **Nunca viole o isolamento hexagonal:** `..domain..` não pode importar `org.springframework..` nem `jakarta.persistence..` (verificado por `ArchitectureTest`).
 3. **Nunca use Lombok** nem injeção em campo (`@Autowired` em atributo). Use injeção por construtor.
 4. **Nunca vaze segredos ou tokens** em logs, exceções, métricas ou mensagens SQS.
-5. **Mantenha testes rápidos verdes** (`mvn test`) a cada pequena unidade entregue e valide com `mvn spotless:check`, `crapper` e `dryer`.
+5. **Nunca entregue código com cobertura abaixo de 100% (`LINE` e `BRANCH`)** nem deixe *edge cases* sem teste; elimine código morto em vez de burlar cobertura.
+6. **Mantenha testes rápidos verdes** (`mvn test`) a cada pequena unidade entregue e valide com `mvn verify`, `crapper`, `dryer` e `mutator` (0 mutantes sobreviventes).
