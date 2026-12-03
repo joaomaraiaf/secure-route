@@ -40,7 +40,7 @@ flowchart LR
 - **Criptografia 100% Nativa do JDK:** JWT assinado/verificado com **Ed25519 (`EdDSA`)** via `java.security` (suporte a `kid` para rotação e JWKS) e secrets com hash forte + comparação em tempo constante.
 - **Monólito Modular + Hexagonal Pragmático + CQRS:** Domínio livre de framework garantido automaticamente por **ArchUnit**; escrita via Spring Data JPA e leitura via `JdbcClient`.
 - **Fronteira Clara de Segurança:** **Spring Security** no Control Plane (Admin/Frontend + headers OWASP/CORS) e **`@SecureRoute` (AOP)** no Data Plane B2B M2M, com testes explícitos contra falhas do **OWASP API Top 10** (BOLA/IDOR, token tampering, revogação, brute force).
-- **Qualidade Verificada por Máquina:** Spotless (Palantir Java Format), ArchUnit, Testcontainers (PostgreSQL / Redis / LocalStack), JaCoCo (`>= 80%`), `crapper` (`CRAP < 10`), `dryer` (duplicação `< 0.8`), `mutator` (mutation testing) e pipelines de segurança (**CodeQL, Trivy, Gitleaks**).
+- **Qualidade Verificada por Máquina:** Spotless (Palantir Java Format), ArchUnit, Testcontainers (PostgreSQL / Redis / LocalStack), JaCoCo (`100%` line & branch), `crapper` (`CRAP < 10`), `dryer` (duplicação `< 0.8`), `mutator` (mutation testing com zero sobreviventes) e pipelines de segurança (**CodeQL, Trivy, Gitleaks**).
 
 ---
 

@@ -19,6 +19,10 @@ Todos os `*IT.java` devem ser anotados com `@Tag("integration")` e `@Tag("no-mut
    - Cliente válido sem role suficiente → `403`.
    - Parceiro A tentando ler/alterar recurso do Parceiro B → `404` (isolamento de tenant).
 5. **Relógio determinístico:** injetar `java.time.Clock` em tudo que depende de tempo (expiração de JWT, janela de rotação, timestamps) — zero `Thread.sleep` em testes.
+6. **Cobertura 100% (LINE + BRANCH) e Edge Cases exaustivos:**
+   - O gate do JaCoCo exige **100% de cobertura de linhas e 100% de branches** (excluindo apenas `*Application.class`).
+   - Sempre cobrir casos extremos: `null`, strings vazias/em branco, caracteres de controle/Unicode, limites exatos de fronteira (`exp == now`, `nbf == now`, `skew` exato de 30s vs 31s), coleções vazias/duplicadas/imutáveis, concorrência (`@Version`), payload truncado/malformado/Base64 inválido, chaves trocadas, `kid` desconhecido, revogação e rotação.
+   - Se um branch não pode ser alcançado, ele é código morto e deve ser removido (nunca silenciado com exclusões arbitrárias).
 
 ## Quality Gates Determinísticos
 
@@ -29,7 +33,7 @@ mvn spotless:check
 # 2. Testes unitários + ArchUnit
 mvn test
 
-# 3. Verificação completa + JaCoCo (>= 80% de cobertura de linhas)
+# 3. Verificação completa + JaCoCo (100% LINE + 100% BRANCH)
 mvn verify
 
 # 4. Complexidade x Cobertura (CRAP < 10 por método)
