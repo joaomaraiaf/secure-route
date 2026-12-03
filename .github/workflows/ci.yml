@@ -2,9 +2,9 @@ name: CI & Quality Gates
 
 on:
   push:
-    branches: [main]
+    branches: [main, homolog, develop]
   pull_request:
-    branches: [main]
+    branches: [main, homolog, develop]
 
 permissions:
   contents: read
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -28,21 +30,80 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Verify formatting, unit/ArchUnit, integration tests & JaCoCo
+      - name: Verify formatting (Spotless), tests, ArchUnit & JaCoCo 100%
         run: mvn -B verify
 
-      - name: Set up Python 3.12 for CRAP & DRY gates
+      - name: Publish JaCoCo coverage summary
+        if: always() && hashFiles('target/site/jacoco/jacoco.xml') != ''
+        run: |
+          python3 - <<'PY' >> "${GITHUB_STEP_SUMMARY}"
+          import xml.etree.ElementTree as ET
+          tree = ET.parse("target/site/jacoco/jacoco.xml")
+          root = tree.getroot()
+          print("### JaCoCo Coverage Summary")
+          print("")
+          print("| Metric | Covered | Missed | Ratio |")
+          print("| --- | ---: | ---: | ---: |")
+          for counter in root.findall("counter"):
+              ctype = counter.attrib["type"]
+              if ctype in ("LINE", "BRANCH", "INSTRUCTION"):
+                  covered = int(counter.attrib["covered"])
+                  missed = int(counter.attrib["missed"])
+                  total = covered + missed
+                  pct = 100.0 if total == 0 else (covered * 100.0 / total)
+                  print(f"| **{ctype}** | {covered} | {missed} | **{pct:.2f}%** |")
+          PY
+
+      - name: Upload JaCoCo HTML report
+        if: always() && hashFiles('target/site/jacoco/index.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report-${{ github.run_id }}
+          path: target/site/jacoco/
+          retention-days: 14
+
+      - name: Set up Python 3.12 for deterministic quality gates
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install crapper and dryer
+      - name: Install crapper, dryer, and mutator
         run: |
           python -m pip install --upgrade pip
-          pip install git+https://github.com/unclebob/crapper.git git+https://github.com/unclebob/dryer.git
+          pip install \
+            git+https://github.com/unclebob/crapper.git \
+            git+https://github.com/unclebob/dryer.git \
+            git+https://github.com/unclebob/mutator.git
 
       - name: Run CRAP complexity/coverage gate (CRAP < 10)
         run: crapper --use-existing-coverage --threshold 10
 
-      - name: Run DRY structural duplication check
-        run: dryer
+      - name: Run DRY structural duplication gate (< 0.8)
+        run: |
+          output="$(dryer --threshold 0.8)"
+          echo "${output}"
+          if echo "${output}" | grep -q "^DUPLICATE"; then
+            echo "::error::Structural duplication (>= 0.8) detected by dryer."
+            exit 1
+          fi
+
+      - name: Run Mutator on changed production Java files (PR gate)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "${BASE_REF}" --depth=1
+          mapfile -t changed_files < <(
+            git diff --name-only --diff-filter=AM "origin/${BASE_REF}...HEAD" -- 'src/main/java/**/*.java' \
+              | grep -v 'Application\.java$' || true
+          )
+          if [[ "${#changed_files[@]}" -eq 0 ]]; then
+            echo "No production Java files changed in this PR; skipping mutator."
+            exit 0
+          fi
+          echo "Running mutator on ${#changed_files[@]} changed production Java file(s):"
+          printf '  - %s\n' "${changed_files[@]}"
+          mutator \
+            --use-existing-coverage \
+            --test-command "mvn -B -q test -Dspotless.check.skip=true -DexcludeTags=no-mutate" \
+            "${changed_files[@]}"

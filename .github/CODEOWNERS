@@ -1,0 +1,8 @@
+# Default owner for the entire repository
+* @joaomaraiaf
+
+# Security-critical, architecture, and CI/CD paths
+/.github/ @joaomaraiaf
+/docs/adr/ @joaomaraiaf
+/guides/ @joaomaraiaf
+/src/main/java/dev/joaofranco/secureroute/iam/ @joaomaraiaf

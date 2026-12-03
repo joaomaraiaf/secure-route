@@ -1,0 +1,99 @@
+name: PR Governance
+
+on:
+  pull_request:
+    branches: [main, homolog, develop]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  branch-policy:
+    name: Branch Policy
+    runs-on: ubuntu-latest
+    env:
+      BASE_REF: ${{ github.base_ref }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - name: Enforce promotion flow (feature/* -> develop -> homolog -> main)
+        run: |
+          echo "Validating PR promotion policy: '${HEAD_REF}' -> '${BASE_REF}'"
+
+          allowed="false"
+          case "${BASE_REF}" in
+            main)
+              if [[ "${HEAD_REF}" == "homolog" || "${HEAD_REF}" =~ ^hotfix/[a-z0-9._-]+$ ]]; then
+                allowed="true"
+              fi
+              ;;
+            homolog)
+              if [[ "${HEAD_REF}" == "develop" || "${HEAD_REF}" =~ ^hotfix/[a-z0-9._-]+$ ]]; then
+                allowed="true"
+              fi
+              ;;
+            develop)
+              if [[ "${HEAD_REF}" =~ ^(feat|fix|chore|docs|refactor|test|ci|hotfix|dependabot)/[a-z0-9._/-]+$ || "${HEAD_REF}" =~ ^fase-[a-z0-9._-]+$ ]]; then
+                allowed="true"
+              fi
+              ;;
+          esac
+
+          if [[ "${allowed}" != "true" ]]; then
+            {
+              echo "### Branch Policy Violation"
+              echo ""
+              echo "Pull request from \`${HEAD_REF}\` into \`${BASE_REF}\` is not allowed."
+              echo ""
+              echo "**Allowed promotion flow:**"
+              echo "- \`feat/*\`, \`fix/*\`, \`chore/*\`, \`docs/*\`, \`refactor/*\`, \`test/*\`, \`ci/*\`, \`fase-*\`, \`hotfix/*\` -> \`develop\`"
+              echo "- \`develop\` or \`hotfix/*\` -> \`homolog\`"
+              echo "- \`homolog\` or \`hotfix/*\` -> \`main\`"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            echo "::error::PR from '${HEAD_REF}' into '${BASE_REF}' violates branch promotion policy."
+            exit 1
+          fi
+
+          echo "Branch promotion policy satisfied: '${HEAD_REF}' -> '${BASE_REF}'."
+
+  conventional-pr-title:
+    name: Conventional PR Title
+    runs-on: ubuntu-latest
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Validate Conventional Commits PR title
+        run: |
+          pattern='^(feat|fix|chore|docs|refactor|test|ci|perf|build|revert)(\([a-z0-9-]+\))?!?: .{3,100}$'
+          if [[ ! "${PR_TITLE}" =~ ${pattern} ]]; then
+            {
+              echo "### Invalid Pull Request Title"
+              echo ""
+              echo "Received: \`${PR_TITLE}\`"
+              echo ""
+              echo "Expected Conventional Commits format, e.g.:"
+              echo "- \`feat(iam): implement client persistence and token service\`"
+              echo "- \`chore(release): promote develop to homolog\`"
+              echo "- \`fix(crypto): reject truncated Ed25519 signatures\`"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            echo "::error::PR title does not match Conventional Commits format."
+            exit 1
+          fi
+          echo "PR title is valid: ${PR_TITLE}"
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Review dependency vulnerabilities and licenses
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

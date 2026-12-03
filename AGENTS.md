@@ -28,6 +28,7 @@
 - Estratégia de testes (`*Test` vs `*IT`), Testcontainers, `crapper`, `dryer` e `mutator` → [`guides/TESTS.md`](guides/TESTS.md)
 - Convenções de nomenclatura, visibilidade e estilo Java 21 → [`guides/NAMING.md`](guides/NAMING.md)
 - Observabilidade (Actuator, Micrometer, Prometheus, OpenTelemetry OTLP) → [`guides/OBSERVABILITY.md`](guides/OBSERVABILITY.md)
+- CI/CD, fluxo de branches (`develop`/`homolog`/`main`) e Rulesets do GitHub → [`guides/CICD.md`](guides/CICD.md)
 - Porquê de cada decisão arquitetural → [`docs/adr/`](docs/adr/)
 
 ## Stack (Resumo)

@@ -2,14 +2,18 @@ name: Security Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, homolog, develop]
   pull_request:
-    branches: [main]
+    branches: [main, homolog, develop]
   schedule:
     - cron: "0 6 * * 1"
 
 permissions:
   contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   codeql:
@@ -49,7 +53,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy filesystem vulnerability & config scan
+      - name: Run Trivy filesystem vulnerability, misconfig & secret scan
         uses: aquasecurity/trivy-action@0.30.0
         with:
           scan-type: fs
