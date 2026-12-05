@@ -1,5 +1,6 @@
 package dev.joaofranco.secureroute.iam.domain;
 
+import dev.joaofranco.secureroute.shared.Preconditions;
 import java.time.Instant;
 import java.util.Set;
 
@@ -15,15 +16,15 @@ public record TokenClaims(
         Instant expiresAt) {
 
     public TokenClaims {
-        DomainPreconditions.requireNonBlank(tokenId, "tokenId");
-        DomainPreconditions.requireNonNull(subject, "subject");
-        DomainPreconditions.requireNonBlank(issuer, "issuer");
-        DomainPreconditions.requireNonBlank(audience, "audience");
+        Preconditions.requireNonBlank(tokenId, "tokenId");
+        Preconditions.requireNonNull(subject, "subject");
+        Preconditions.requireNonBlank(issuer, "issuer");
+        Preconditions.requireNonBlank(audience, "audience");
         roles = DomainPreconditions.requireNonEmptyRoles(roles, "roles");
-        DomainPreconditions.requirePositive(tokenVersion, "tokenVersion");
-        DomainPreconditions.requireNonNull(issuedAt, "issuedAt");
-        DomainPreconditions.requireNonNull(notBefore, "notBefore");
-        DomainPreconditions.requireNonNull(expiresAt, "expiresAt");
+        Preconditions.requirePositive(tokenVersion, "tokenVersion");
+        Preconditions.requireNonNull(issuedAt, "issuedAt");
+        Preconditions.requireNonNull(notBefore, "notBefore");
+        Preconditions.requireNonNull(expiresAt, "expiresAt");
         if (!expiresAt.isAfter(notBefore)) {
             throw new IllegalArgumentException("expiresAt must be strictly after notBefore");
         }
