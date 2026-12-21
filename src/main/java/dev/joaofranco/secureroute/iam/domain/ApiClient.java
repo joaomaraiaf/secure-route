@@ -1,5 +1,6 @@
 package dev.joaofranco.secureroute.iam.domain;
 
+import dev.joaofranco.secureroute.shared.Preconditions;
 import java.time.Instant;
 import java.util.Set;
 
@@ -17,14 +18,14 @@ public record ApiClient(
     private static final int MAX_DISPLAY_NAME_LENGTH = 120;
 
     public ApiClient {
-        DomainPreconditions.requireNonNull(id, "id");
+        Preconditions.requireNonNull(id, "id");
         displayName = validateDisplayName(displayName);
-        DomainPreconditions.requireNonBlank(secretHash, "secretHash");
+        Preconditions.requireNonBlank(secretHash, "secretHash");
         roles = DomainPreconditions.requireNonEmptyRoles(roles, "roles");
-        DomainPreconditions.requireNonNull(status, "status");
-        DomainPreconditions.requirePositive(tokenVersion, "tokenVersion");
-        DomainPreconditions.requireNonNull(createdAt, "createdAt");
-        DomainPreconditions.requireNonNull(updatedAt, "updatedAt");
+        Preconditions.requireNonNull(status, "status");
+        Preconditions.requirePositive(tokenVersion, "tokenVersion");
+        Preconditions.requireNonNull(createdAt, "createdAt");
+        Preconditions.requireNonNull(updatedAt, "updatedAt");
         if (updatedAt.isBefore(createdAt)) {
             throw new IllegalArgumentException("updatedAt must not be before createdAt");
         }
@@ -38,7 +39,7 @@ public record ApiClient(
         if (!isActive()) {
             throw new ClientRevokedException(id);
         }
-        DomainPreconditions.requireNonBlank(newSecretHash, "newSecretHash");
+        Preconditions.requireNonBlank(newSecretHash, "newSecretHash");
         requireNonBackdatedTimestamp(now);
         return new ApiClient(id, displayName, newSecretHash, roles, status, tokenVersion + 1L, createdAt, now);
     }
@@ -69,14 +70,14 @@ public record ApiClient(
     }
 
     private void requireNonBackdatedTimestamp(Instant now) {
-        DomainPreconditions.requireNonNull(now, "now");
+        Preconditions.requireNonNull(now, "now");
         if (now.isBefore(updatedAt)) {
             throw new IllegalArgumentException("now must not be before updatedAt");
         }
     }
 
     private static String validateDisplayName(String raw) {
-        String trimmed = DomainPreconditions.requireNonBlank(raw, "displayName").trim();
+        String trimmed = Preconditions.requireNonBlank(raw, "displayName").trim();
         int length = trimmed.length();
         if (length < MIN_DISPLAY_NAME_LENGTH || length > MAX_DISPLAY_NAME_LENGTH) {
             throw new IllegalArgumentException("displayName must be between 2 and 120 characters");

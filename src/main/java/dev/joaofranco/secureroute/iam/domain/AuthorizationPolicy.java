@@ -1,5 +1,6 @@
 package dev.joaofranco.secureroute.iam.domain;
 
+import dev.joaofranco.secureroute.shared.Preconditions;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashSet;
@@ -20,11 +21,11 @@ public final class AuthorizationPolicy {
 
     private static void validateInputs(
             TokenClaims claims, ApiClient client, Set<Role> requiredRoles, Instant now, Duration maxClockSkew) {
-        DomainPreconditions.requireNonNull(claims, "claims");
-        DomainPreconditions.requireNonNull(client, "client");
-        DomainPreconditions.requireNonNull(requiredRoles, "requiredRoles");
-        DomainPreconditions.requireNonNull(now, "now");
-        DomainPreconditions.requireNonNull(maxClockSkew, "maxClockSkew");
+        Preconditions.requireNonNull(claims, "claims");
+        Preconditions.requireNonNull(client, "client");
+        Preconditions.requireNonNull(requiredRoles, "requiredRoles");
+        Preconditions.requireNonNull(now, "now");
+        Preconditions.requireNonNull(maxClockSkew, "maxClockSkew");
         if (maxClockSkew.isNegative()) {
             throw new IllegalArgumentException("maxClockSkew must not be negative");
         }

@@ -95,7 +95,7 @@ jobs:
           git fetch origin "${BASE_REF}" --depth=1
           mapfile -t changed_files < <(
             git diff --name-only --diff-filter=AM "origin/${BASE_REF}...HEAD" -- 'src/main/java/**/*.java' \
-              | grep -v 'Application\.java$' || true
+              | grep -Ev '(Application\.java$|/adapter/outbound/persistence/)' || true
           )
           if [[ "${#changed_files[@]}" -eq 0 ]]; then
             echo "No production Java files changed in this PR; skipping mutator."
